@@ -31,11 +31,11 @@ Las ramas no se fusionan entre sí. Completar las URL al desplegar.
 
 | Componente | Rama | Plataforma | URL |
 |---|---|---|---|
-| Documentación y SQL | `main` | GitHub | _pendiente_ |
-| srv-autenticacion | `srv-autenticacion` | Render | _pendiente_ |
-| srv-servicios | `srv-servicios` | Render | _pendiente_ |
-| srv-reportes | `srv-reportes` | Render | _pendiente_ |
-| Frontend | `frontend-react` | Vercel | _pendiente_ |
+| Documentación y SQL | `main` | GitHub | https://github.com/sarasofiadavid28-alt/proyecto-servicios-publicos |
+| srv-autenticacion | `srv-autenticacion` | Render | https://srv-autenticacion-sara.onrender.com |
+| srv-servicios | `srv-servicios` | Render | https://srv-servicios-sara.onrender.com |
+| srv-reportes | `srv-reportes` | Render | https://srv-reportes-sara.onrender.com |
+| Frontend | `frontend-react` | Vercel | https://proyecto-servicios-publicos-chi.vercel.app |
 
 Base de datos: Supabase (PostgreSQL), con los esquemas `authentication` y `servicios_publicos`.
 

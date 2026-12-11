@@ -7,15 +7,15 @@
   "variable": [
     {
       "key": "auth_url",
-      "value": "https://REEMPLAZAR-srv-autenticacion.onrender.com"
+      "value": "https://srv-autenticacion-sara.onrender.com"
     },
     {
       "key": "servicios_url",
-      "value": "https://REEMPLAZAR-srv-servicios.onrender.com"
+      "value": "https://srv-servicios-sara.onrender.com"
     },
     {
       "key": "reportes_url",
-      "value": "https://REEMPLAZAR-srv-reportes.onrender.com"
+      "value": "https://srv-reportes-sara.onrender.com"
     },
     {
       "key": "codigo",
