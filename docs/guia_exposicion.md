@@ -1,0 +1,20 @@
+# Guía para la exposición técnica (máx. 5 minutos)
+
+Guion cronometrado, en el orden de la sección 10 del enunciado. Háblelo con sus palabras; no lea el código.
+
+| Min | Punto | Qué decir (con vocabulario técnico) |
+|---|---|---|
+| 0:00–0:40 | **Por qué tres microservicios** | Cada servicio tiene una sola responsabilidad, su propio `package.json`, variables de entorno y despliegue. Autenticación (esquema `authentication`, emite el JWT), Servicios públicos (esquema `servicios_publicos`, negocio y API de clima) y Reportes/IA (sin base propia, PDF). Un fallo o cambio en uno no obliga a redesplegar los otros. |
+| 0:40–1:30 | **OAuth 2.0 con Google** | *Authorization Code* manejado por el backend. 1) `GET /api/auth/google` crea un `state` aleatorio guardado en la base de datos y redirige a Google. 2) Google vuelve al `callback` con `code` y `state`; se valida y consume el `state` (anti-CSRF). 3) El backend cambia el `code` por el perfil (scope `openid email profile`) con el `client_secret`, que solo está en variables de entorno. 4) Busca la cuenta por correo (la crea si no existe). 5) Redirige al frontend con un **código de un solo uso** (vence en 5 min) — el JWT nunca viaja en la URL. 6) El frontend hace `POST /api/auth/oauth/token` y recibe el JWT (HS256, vencimiento configurable). |
+| 1:30–2:10 | **API REST externa** | Open-Meteo (gratuita, sin llave). Al registrar un consumo se consulta temperatura media y precipitación del periodo con las coordenadas del cliente y se guardan en `consumo`. Se usa luego en el historial PDF y en el prompt de IA para explicar variaciones. Si falla, el consumo se guarda con `null` y se registra el error. |
+| 2:10–2:50 | **IA generativa** | Gemini. Prompt con datos reales: cliente, ciudad, lecturas por periodo con temperatura y lluvia; pide ≤120 palabras: tendencia + recomendación de ahorro. Para PQRS abiertas, se envía el tipo y la descripción y se pide un borrador. El texto sale en el PDF marcado «SUGERIDO POR IA · requiere revisión humana» y **no cambia el estado** de la PQRS. Si la IA falla: texto automático y el PDF se genera igual. |
+| 2:50–3:40 | **Patrones de diseño** | **Strategy** (tarifa por tipo: no hay `if` por servicio), **Repository** (todo el SQL aislado por entidad), **Adapter** (Open-Meteo, Google y Gemini → formato del dominio), **Decorator** (`conReintentos`), **Circuit Breaker** (tras 3 fallos deja de llamar 60 s y usa respaldo), **Factory Method** (elige el generador de PDF), **Facade** (`ReportesService.generar`), **Singleton** (pool de BD y cliente HTTP). Elija 3–4 y diga qué problema resuelve cada uno. |
+| 3:40–4:20 | **Comunicación y protección** | Los tres comparten `JWT_SECRET`: autenticación firma, los otros dos verifican con su propio middleware y responden 401. Reportes llama a servicios por HTTPS reenviando el token del usuario; la URL está en `SERVICIOS_URL`. Ningún servicio toca las tablas de otro. Consultas parametrizadas, validación en servidor (400), errores centralizados sin trazas. |
+| 4:20–5:00 | **Una decisión de diseño** | Ejemplo: «si Open-Meteo o Gemini fallan, el negocio no se detiene»: timeout, reintentos, Circuit Breaker y valor `null`/texto de respaldo. Segundo ejemplo: `state` y códigos de un solo uso en la base de datos y no en memoria, porque Render puede reiniciar o tener varias instancias. |
+
+## Preguntas de seguimiento probables
+- ¿Por qué un código de un solo uso y no el JWT en la URL? → La URL queda en historial, logs y cabecera `Referer`.
+- ¿Por qué HS256 y secreto compartido? → Más simple; el riesgo es que cualquier servicio que conozca el secreto podría firmar. Con RS256 solo autenticación tendría la llave privada.
+- ¿Qué pasa si Render está dormido? → Timeout de 70 s y reintentos; si no responde, reportes devuelve 502 en JSON.
+- ¿Cómo evita que el cliente manipule el valor de la factura? → Se calcula en el servidor (Strategy por tipo); el campo enviado se ignora.
+- ¿Por qué `prepare: false`? → El *transaction pooler* de Supabase (Vercel) no soporta sentencias preparadas.
